@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ujian IQ Interaktif — Asah Minda</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8f9fb;
+      --content: #ffffff;
+      --card: #ffffff;
+      --card-border: #e5e7eb;
+      --border: #e2e6ec;
+      --foreground: #111827;
+      --muted-foreground: #5b6472;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #d97706;
+      --chart-4: #16a34a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1115;
+        --content: #161920;
+        --card: #161920;
+        --card-border: #262b36;
+        --border: #262b36;
+        --foreground: #f3f4f6;
+        --muted-foreground: #9aa3b2;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1120;
+        --secondary: #1f2430;
+        --secondary-foreground: #f3f4f6;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #22d3ee;
+        --chart-3: #fbbf24;
+        --chart-4: #4ade80;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .option-btn {
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+    .option-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.99);
+    }
+    .option-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .segment-btn {
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .progress-fill {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast */
+    #toast {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen antialiased">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border)]">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none" title="Kembali ke laman utama">
+        <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <circle cx="17.5" cy="17.5" r="3.2" stroke-dasharray="2.5 2"></circle>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-semibold text-sm tracking-tight text-[var(--foreground)] group-hover:opacity-80 transition-opacity" id="appTitle">Ujian IQ Interaktif</div>
+          <div class="text-xs text-[var(--muted-foreground)]" id="appSubtitle">Asah logik, pola &amp; penaakulan</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Sound Toggle -->
+        <button id="soundToggle" type="button" class="h-8 w-8 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] flex items-center justify-center transition-colors" aria-label="Toggle sound">
+          <svg id="soundOnIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- Language Switcher -->
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs font-medium" role="group" aria-label="Language">
+          <button id="langBM" type="button" class="segment-btn px-2.5 py-1 rounded-md">BM</button>
+          <button id="langEN" type="button" class="segment-btn px-2.5 py-1 rounded-md">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="app" class="min-w-0"></main>
+
+    <!-- Subtle Footer -->
+    <footer class="mt-10 pt-4 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span id="footerNote">Skor ini ialah anggaran pendidikan &amp; hiburan, bukan penilaian klinikal rasmi.</span>
+      <span id="footerShortcuts" class="hidden sm:inline opacity-80">Kekunci: 1–4 pilih · Enter seterusnya</span>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-3 opacity-0 pointer-events-none z-50 px-4 py-2 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg">
+    Disalin
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. LOCALIZATION DICTIONARY
+    // =========================================================================
+    const I18N = {
+      ms: {
+        appTitle: "Ujian IQ Interaktif",
+        appSubtitle: "Asah logik, pola & penaakulan",
+        heroTitle: "Uji ketajaman minda anda",
+        heroDesc: "Selesaikan gabungan teka-teki pola visual, siri nombor, logik verbal, dan geometri ruang. Lihat anggaran skor IQ serta penjelasan terperinci bagi setiap soalan.",
+        bestScoreLabel: "Rekod terbaik anda",
+        lengthLabel: "Panjang ujian",
+        quickName: "Pantas",
+        quickSub: "10 soalan · ~6 min",
+        stdName: "Penuh",
+        stdSub: "20 soalan · ~12 min",
+        modeLabel: "Mod permainan",
+        examName: "Mod Ujian",
+        examSub: "Bermasa · Semak di akhir",
+        practiceName: "Mod Latihan",
+        practiceSub: "Tiada masa · Penjelasan segera",
+        domainsTitle: "4 domain kognitif yang diuji",
+        startBtn: "Mula Ujian",
+        questionOf: (i, n) => `Soalan ${i} / ${n}`,
+        back: "Kembali",
+        next: "Seterusnya",
+        skip: "Langkau",
+        finish: "Lihat Keputusan",
+        quit: "Keluar",
+        quitConfirm: "Keluar dari ujian sekarang? Kemajuan sesi ini tidak akan disimpan.",
+        cancel: "Batal",
+        confirmQuit: "Ya, keluar",
+        unansweredPrompt: (n) => `${n} soalan belum dijawab`,
+        practiceLabel: "Latihan",
+        difficulty: { easy: "Asas", medium: "Sederhana", hard: "Cabar" },
+        domains: {
+          visual: { name: "Pola Visual", desc: "Matriks & urutan bentuk" },
+          number: { name: "Siri Nombor", desc: "Corak aritmetik & nisbah" },
+          logic: { name: "Logik Verbal", desc: "Deduksi & penaakulan" },
+          spatial: { name: "Ruang & Geometri", desc: "Putaran, sudut & jaring" }
+        },
+        correctLabel: "Tepat!",
+        wrongLabel: "Kurang tepat",
+        explanationLabel: "Penjelasan",
+        estimatedIQ: "Anggaran Skor IQ",
+        percentileText: (p) => `Lebih tinggi daripada kira-kira ${p}% populasi umum`,
+        accuracy: "Ketepatan",
+        avgTime: "Purata / Soalan",
+        totalTime: "Jumlah Masa",
+        correctCount: (c, t) => `${c} / ${t} betul`,
+        domainBreakdown: "Pecahan Mengikut Domain",
+        bellTitle: "Kedudukan pada Taburan Normal IQ",
+        bellSubtitle: "Purata populasi = 100 · Sisihan piawai = 15",
+        youMarker: "Anda",
+        reviewTitle: "Semak Semua Jawapan",
+        filterAll: "Semua",
+        filterWrong: "Salah",
+        filterCorrect: "Betul",
+        yourAnswer: "Jawapan anda",
+        correctAnswer: "Jawapan tepat",
+        skipped: "Dilangkau",
+        noFilterItems: "Tiada soalan dalam kategori ini.",
+        playAgain: "Main Semula",
+        copyResult: "Salin Keputusan",
+        copiedToast: "Keputusan disalin ke papan keratan",
+        timeUpToast: "Masa tamat — keputusan sedang dikira",
+        footerNote: "Skor ini ialah anggaran pendidikan & hiburan, bukan penilaian klinikal rasmi.",
+        footerShortcuts: "Kekunci: 1–4 pilih · Enter seterusnya",
+        tiers: [
+          { min: 130, label: "Sangat Cemerlang", note: "Keupayaan penaakulan abstrak dan pengecaman pola yang luar biasa pantas." },
+          { min: 120, label: "Cemerlang", note: "Prestasi analitikal sangat kuat merentas pelbagai jenis masalah." },
+          { min: 110, label: "Di Atas Purata Tinggi", note: "Fikiran yang tajam dalam menyelesaikan masalah logik dan ruang." },
+          { min: 90, label: "Purata", note: "Asas penaakulan yang seimbang dan mantap. Teruskan latihan!" },
+          { min: 80, label: "Di Bawah Purata", note: "Cuba mod latihan untuk memahami teknik mencari pola dengan lebih jelas." },
+          { min: 0, label: "Perlu Latihan Tambahan", note: "Jangan risau—kemahiran mengenal pola boleh diasah dengan cepat melalui latihan." }
+        ],
+        shareSummary: (iq, tier, pct, c, t) =>
+          `Ujian IQ Interaktif\nAnggaran IQ: ${iq} (${tier})\nPersentil: ~${pct}%\nSkor: ${c}/${t} betul`
+      },
+      en: {
+        appTitle: "Interactive IQ Test",
+        appSubtitle: "Sharpen logic, patterns & reasoning",
+        heroTitle: "Put your reasoning to the test",
+        heroDesc: "Tackle visual matrices, number sequences, verbal deduction, and spatial geometry puzzles. Receive an estimated IQ score with clear step-by-step explanations.",
+        bestScoreLabel: "Your best score",
+        lengthLabel: "Test length",
+        quickName: "Quick",
+        quickSub: "10 questions · ~6 min",
+        stdName: "Standard",
+        stdSub: "20 questions · ~12 min",
+        modeLabel: "Game mode",
+        examName: "Exam Mode",
+        examSub: "Timed · Review at end",
+        practiceName: "Practice Mode",
+        practiceSub: "Untimed · Instant explanations",
+        domainsTitle: "4 cognitive domains assessed",
+        startBtn: "Start Test",
+        questionOf: (i, n) => `Question ${i} / ${n}`,
+        back: "Back",
+        next: "Next",
+        skip: "Skip",
+        finish: "View Results",
+        quit: "Exit",
+        quitConfirm: "Leave this session now? Your current progress won't be saved.",
+        cancel: "Cancel",
+        confirmQuit: "Yes, exit",
+        unansweredPrompt: (n) => `${n} unanswered`,
+        practiceLabel: "Practice",
+        difficulty: { easy: "Easy", medium: "Medium", hard: "Hard" },
+        domains: {
+          visual: { name: "Visual Patterns", desc: "Shape matrices & progressions" },
+          number: { name: "Number Sequences", desc: "Arithmetic & ratio rules" },
+          logic: { name: "Verbal Logic", desc: "Deduction & reasoning" },
+          spatial: { name: "Spatial Geometry", desc: "Rotations, angles & nets" }
+        },
+        correctLabel: "Correct!",
+        wrongLabel: "Not quite",
+        explanationLabel: "Explanation",
+        estimatedIQ: "Estimated IQ Score",
+        percentileText: (p) => `Higher than approximately ${p}% of the general population`,
+        accuracy: "Accuracy",
+        avgTime: "Avg / Question",
+        totalTime: "Total Time",
+        correctCount: (c, t) => `${c} / ${t} correct`,
+        domainBreakdown: "Breakdown by Domain",
+        bellTitle: "Position on the IQ Normal Curve",
+        bellSubtitle: "Population mean = 100 · Standard deviation = 15",
+        youMarker: "You",
+        reviewTitle: "Review All Answers",
+        filterAll: "All",
+        filterWrong: "Incorrect",
+        filterCorrect: "Correct",
+        yourAnswer: "Your answer",
+        correctAnswer: "Correct answer",
+        skipped: "Skipped",
+        noFilterItems: "No questions match this filter.",
+        playAgain: "Play Again",
+        copyResult: "Copy Result",
+        copiedToast: "Result copied to clipboard",
+        timeUpToast: "Time's up — calculating your score",
+        footerNote: "Educational & entertainment estimate only, not a clinical IQ diagnosis.",
+        footerShortcuts: "Keys: 1–4 choose · Enter next",
+        tiers: [
+          { min: 130, label: "Very Superior", note: "Exceptional abstract reasoning and rapid pattern recognition." },
+          { min: 120, label: "Superior", note: "Strong analytical fluency across diverse cognitive tasks." },
+          { min: 110, label: "High Average", note: "Sharp problem-solving across logic, numbers, and spatial tasks." },
+          { min: 90, label: "Average", note: "Solid, well-balanced reasoning skills. Keep practicing!" },
+          { min: 80, label: "Low Average", note: "Try Practice mode to build familiarity with common pattern rules." },
+          { min: 0, label: "Developing", note: "Pattern recognition improves quickly with regular practice." }
+        ],
+        shareSummary: (iq, tier, pct, c, t) =>
+          `Interactive IQ Test\nEstimated IQ: ${iq} (${tier})\nPercentile: ~${pct}%\nScore: ${c}/${t} correct`
+      }
+    };
+
+    const LETTERS = ["A", "B", "C", "D"];
+    const DOMAIN_COLORS = {
+      visual: "var(--chart-1)",
+      number: "var(--chart-2)",
+      logic: "var(--chart-3)",
+      spatial: "var(--chart-4)"
+    };
+    const STORAGE_KEY = "iq_test_game_prefs_v1";
+
+    // =========================================================================
+    // 2. SOUND ENGINE (Web Audio API — zero external assets)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.05, delay = 0) {
+      if (!state.sound) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const sfx = {
+      select: () => playTone(520, 0.055, "triangle", 0.045),
+      correct: () => { playTone(523.25, 0.1, "sine", 0.055, 0); playTone(659.25, 0.14, "sine", 0.055, 0.07); },
+      wrong: () => { playTone(260, 0.12, "triangle", 0.045, 0); playTone(215, 0.16, "triangle", 0.04, 0.08); },
+      finish: () => {
+        playTone(523.25, 0.16, "sine", 0.05, 0);
+        playTone(659.25, 0.16, "sine", 0.05, 0.09);
+        playTone(783.99, 0.28, "sine", 0.05, 0.18);
+      }
+    };
+
+    // =========================================================================
+    // 3. PROCEDURAL SVG HELPERS (Theme-aware via currentColor & CSS variables)
+    // =========================================================================
+    function renderMatrixGrid(cells, cellRenderer) {
+      // cells: array of 9 items (index 8 is '?' null)
+      const items = cells.map((cell, idx) => {
+        const isMissing = idx === 8 || cell === null;
+        return `
+          <div class="aspect-square rounded-lg border ${
+            isMissing
+              ? "border-dashed border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+              : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
+          } flex items-center justify-center p-1.5 sm:p-2">
+            ${isMissing
+              ? `<span class="text-xl sm:text-2xl font-bold select-none">?</span>`
+              : cellRenderer(cell, idx)
+            }
+          </div>`;
+      }).join("");
+      return `<div class="grid grid-cols-3 gap-2 sm:gap-2.5 max-w-[276px] mx-auto w-full">${items}</div>`;
+    }
+
+    // V1: Dots count (1..6) in crisp geometric arrangements
+    function svgDotsCount(n) {
+      const layouts = {
+        1: [[50, 50]],
+        2: [[30, 50], [70, 50]],
+        3: [[50, 26], [28, 70], [72, 70]],
+        4: [[30, 30], [70, 30], [30, 70], [70, 70]],
+        5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]],
+        6: [[30, 24], [70, 24], [30, 50], [70, 50], [30, 76], [70, 76]]
+      };
+      const pts = layouts[n] || [];
+      const circles = pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10.5" fill="currentColor" />`).join("");
+      return `<svg viewBox="0 0 100 100" class="w-full h-full max-w-[58px] max-h-[58px]">${circles}</svg>`;
+    }
+
+    // V2: Shape + Fill Latin square
+    function svgShapeFill(spec, uid = "p") {
+      // spec: { shape: 'circle'|'square'|'triangle', fill: 'solid'|'outline'|'striped' }
+      const patId = `stripe_${uid}_${Math.random().toString(36).slice(2, 7)}`;
+      const fillAttr = spec.fill === "solid"
+        ? "currentColor"
+        : spec.fill === "outline"
+          ? "none"
+          : `url(#${patId})`;
+      const defs = spec.fill === "striped"
+        ? `<defs><pattern id="${patId}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+             <line x1="0" y1="0" x2="0" y2="10" stroke="currentColor" stroke-width="4" />
+           </pattern></defs>`
+        : "";
+      let shapeEl = "";
+      if (spec.shape === "circle") {
+        shapeEl = `<circle cx="50" cy="50" r="30" fill="${fillAttr}" stroke="currentColor" stroke-width="5"/>`;
+      } else if (spec.shape === "square") {
+        shapeEl = `<rect x="22" y="22" width="56" height="56" rx="6" fill="${fillAttr}" stroke="currentColor" stroke-width="5"/>`;
+      } else {
+        shapeEl = `<polygon points="50,18 82,78 18,78" fill="${fillAttr}" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`;
+      }
+      return `<svg viewBox="0 0 100 100" class="w-full h-full max-w-[58px] max-h-[58px]">${defs}${shapeEl}</svg>`;
+    }
+
+    // V3: Rotating Arrow
+    function svgArrow(deg) {
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full max-w-[56px] max-h-[56px]">
+          <g transform="rotate(${deg} 50 50)">
+            <line x1="50" y1="78" x2="50" y2="26" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+            <polyline points="29,44 50,22 71,44" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </svg>`;
+    }
+
+    // V4: Segment Overlay (T, R, B, L, D1='\', D2='/')
+    function svgSegments(segs) {
+      const map = {
+        T: `<line x1="20" y1="20" x2="80" y2="20" />`,
+        R: `<line x1="80" y1="20" x2="80" y2="80" />`,
+        B: `<line x1="20" y1="80" x2="80" y2="80" />`,
+        L: `<line x1="20" y1="20" x2="20" y2="80" />`,
+        D1: `<line x1="20" y1="20" x2="80" y2="80" />`,
+        D2: `<line x1="80" y1="20" x2="20" y2="80" />`
+      };
+      const ghost = `<rect x="20" y="20" width="60" height="60" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="2" stroke-dasharray="4 4"/>`;
+      const lines = segs.map((k) => map[k]).join("");
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full max-w-[56px] max-h-[56px]">
+          ${ghost}
+          <g stroke="currentColor" stroke-width="8" stroke-linecap="round">${lines}</g>
+        </svg>`;
+    }
+
+    // V5: 2x2 XOR Corner Dots (bitmask: 8=TL, 4=TR, 2=BL, 1=BR)
+    function svgXorMask(mask) {
+      const corners = [
+        { bit: 8, cx: 30, cy: 30 },
+        { bit: 4, cx: 70, cy: 30 },
+        { bit: 2, cx: 30, cy: 70 },
+        { bit: 1, cx: 70, cy: 70 }
+      ];
+      const dots = corners.map(({ bit, cx, cy }) => {
+        const on = (mask & bit) !== 0;
+        return on
+          ? `<circle cx="${cx}" cy="${cy}" r="13" fill="currentColor" />`
+          : `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="3" />`;
+      }).join("");
+      return `<svg viewBox="0 0 100 100" class="w-full h-full max-w-[56px] max-h-[56px]">${dots}</svg>`;
+    }
+
+    // S1: Isometric 3x3x3 Cube SVG
+    function svgCube3x3() {
+      const s = 24;
+      const dx = s * Math.cos(Math.PI / 6); // ~20.78
+      const dy = s * Math.sin(Math.PI / 6); // 12
+      const ox = 110;
+      const oy = 32;
+      const pt = (x, y, z) => `${(ox + (x - y) * dx).toFixed(1)},${(oy + (x + y) * dy + z * s).toFixed(1)}`;
+      const faces = [];
+      // Top face (z=0): 3x3
+      for (let x = 0; x < 3; x++) {
+        for (let y = 0; y < 3; y++) {
+          const isCorner = (x === 0 || x === 2) && (y === 0 || y === 2);
+          faces.push(`<polygon points="${pt(x,y,0)} ${pt(x+1,y,0)} ${pt(x+1,y+1,0)} ${pt(x,y+1,0)}" fill="var(--chart-1)" fill-opacity="${isCorner ? 0.55 : 0.32}" stroke="var(--background)" stroke-width="2" stroke-linejoin="round"/>`);
+        }
+      }
+      // Left face (y=3): x=0..2, z=0..2
+      for (let x = 0; x < 3; x++) {
+        for (let z = 0; z < 3; z++) {
+          const isCorner = (x === 0 || x === 2) && (z === 0 || z === 2);
+          faces.push(`<polygon points="${pt(x,3,z)} ${pt(x+1,3,z)} ${pt(x+1,3,z+1)} ${pt(x,3,z+1)}" fill="var(--chart-1)" fill-opacity="${isCorner ? 0.85 : 0.62}" stroke="var(--background)" stroke-width="2" stroke-linejoin="round"/>`);
+        }
+      }
+      // Right face (x=3): y=0..2, z=0..2
+      for (let y = 0; y < 3; y++) {
+        for (let z = 0; z < 3; z++) {
+          const isCorner = (y === 0 || y === 2) && (z === 0 || z === 2);
+          faces.push(`<polygon points="${pt(3,y,z)} ${pt(3,y+1,z)} ${pt(3,y+1,z+1)} ${pt(3,y,z+1)}" fill="var(--chart-1)" fill-opacity="${isCorner ? 1 : 0.8}" stroke="var(--background)" stroke-width="2" stroke-linejoin="round"/>`);
+        }
+      }
+      return `<svg viewBox="0 0 220 185" class="w-full max-w-[200px] mx-auto block" role="img" aria-label="3x3x3 cube">${faces.join("")}</svg>`;
+    }
+
+    // S2: Analog Clock SVG showing 3:30
+    function svgClock(hours, minutes) {
+      const cx = 90, cy = 90, r = 74;
+      const ticks = [];
+      for (let i = 0; i < 60; i++) {
+        const ang = (i * 6 - 90) * Math.PI / 180;
+        const isMajor = i % 5 === 0;
+        const r1 = isMajor ? r - 11 : r - 5;
+        const r2 = r - 1;
+        ticks.push(`<line x1="${(cx + Math.cos(ang)*r1).toFixed(1)}" y1="${(cy + Math.sin(ang)*r1).toFixed(1)}" x2="${(cx + Math.cos(ang)*r2).toFixed(1)}" y2="${(cy + Math.sin(ang)*r2).toFixed(1)}" stroke="currentColor" stroke-width="${isMajor ? 3 : 1.2}" stroke-opacity="${isMajor ? 0.9 : 0.35}" stroke-linecap="round"/>`);
+      }
+      const nums = [12, 3, 6, 9].map((n) => {
+        const ang = ((n % 12) * 30 - 90) * Math.PI / 180;
+        const nr = r - 24;
+        return `<text x="${(cx + Math.cos(ang)*nr).toFixed(1)}" y="${(cy + Math.sin(ang)*nr + 4).toFixed(1)}" text-anchor="middle" fill="var(--muted-foreground)" font-size="13" font-weight="600">${n}</text>`;
+      }).join("");
+
+      const hDeg = ((hours % 12) + minutes / 60) * 30;
+      const mDeg = minutes * 6;
+      const hRad = (hDeg - 90) * Math.PI / 180;
+      const mRad = (mDeg - 90) * Math.PI / 180;
+
+      // Subtle shaded arc between hands (from hDeg to mDeg)
+      const ar = 28;
+      const ax1 = (cx + Math.cos(hRad) * ar).toFixed(1);
+      const ay1 = (cy + Math.sin(hRad) * ar).toFixed(1);
+      const ax2 = (cx + Math.cos(mRad) * ar).toFixed(1);
+      const ay2 = (cy + Math.sin(mRad) * ar).toFixed(1);
+
+      return `
+        <svg viewBox="0 0 180 180" class="w-full max-w-[168px] mx-auto block text-[var(--foreground)]" role="img" aria-label="Clock showing ${hours}:${String(minutes).padStart(2,'0')}">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--background)" stroke="currentColor" stroke-width="3.5"/>
+          <path d="M ${cx} ${cy} L ${ax1} ${ay1} A ${ar} ${ar} 0 0 1 ${ax2} ${ay2} Z" fill="var(--primary)" fill-opacity="0.18"/>
+          ${ticks.join("")}
+          ${nums}
+          <line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(hRad)*42).toFixed(1)}" y2="${(cy + Math.sin(hRad)*42).toFixed(1)}" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(mRad)*58).toFixed(1)}" y2="${(cy + Math.sin(mRad)*58).toFixed(1)}" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="${cx}" cy="${cy}" r="5" fill="var(--primary)"/>
+        </svg>`;
+    }
+
+    // S3: Triangle counting diagram (3 base segments, 2 levels -> 12 triangles)
+    function svgTriangleCount() {
+      return `
+        <svg viewBox="0 0 240 164" class="w-full max-w-[230px] mx-auto block text-[var(--foreground)]" role="img" aria-label="Divided triangle">
+          <polygon points="120,16 24,148 216,148" fill="var(--primary)" fill-opacity="0.06" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+          <line x1="120" y1="16" x2="88" y2="148" stroke="currentColor" stroke-width="2.6"/>
+          <line x1="120" y1="16" x2="152" y2="148" stroke="currentColor" stroke-width="2.6"/>
+          <line x1="72" y1="82" x2="168" y2="82" stroke="currentColor" stroke-width="2.6"/>
+        </svg>`;
+    }
+
+    // S4: Polyomino (L-tetromino chirality rotation check)
+    function svgPolyomino(cells, accent = false) {
+      // cells: array of [x, y] normalized inside 0..2 x 0..2
+      const maxX = Math.max(...cells.map((c) => c[0]));
+      const maxY = Math.max(...cells.map((c) => c[1]));
+      const unit = 22;
+      const gap = 2;
+      const w = (maxX + 1) * unit;
+      const h = (maxY + 1) * unit;
+      const ox = (96 - w) / 2;
+      const oy = (96 - h) / 2;
+      const rects = cells.map(([x, y]) =>
+        `<rect x="${ox + x * unit + gap/2}" y="${oy + y * unit + gap/2}" width="${unit - gap}" height="${unit - gap}" rx="4" fill="${accent ? 'var(--primary)' : 'currentColor'}" stroke="var(--background)" stroke-width="1"/>`
+      ).join("");
+      return `<svg viewBox="0 0 96 96" class="w-full h-full max-w-[74px] max-h-[74px] mx-auto block">${rects}</svg>`;
+    }
+
+    // S5: Cube Net (Cross shape: A above C, B-C-D middle, E below C, F below E)
+    function svgCubeNet() {
+      const box = (x, y, label, highlight = false) => `
+        <g>
+          <rect x="${x}" y="${y}" width="44" height="44" rx="5" fill="${highlight ? 'var(--primary)' : 'var(--background)'}" fill-opacity="${highlight ? '0.16' : '1'}" stroke="${highlight ? 'var(--primary)' : 'currentColor'}" stroke-width="${highlight ? '2.8' : '2.2'}"/>
+          <text x="${x + 22}" y="${y + 27}" text-anchor="middle" fill="${highlight ? 'var(--primary)' : 'var(--foreground)'}" font-size="16" font-weight="700">${label}</text>
+        </g>`;
+      return `
+        <svg viewBox="0 0 180 206" class="w-full max-w-[168px] mx-auto block text-[var(--foreground)]" role="img" aria-label="Cube net labeled A to F">
+          ${box(68, 8, "A")}
+          ${box(22, 54, "B")}
+          ${box(68, 54, "C")}
+          ${box(114, 54, "D")}
+          ${box(68, 100, "E")}
+          ${box(68, 146, "F", true)}
+        </svg>`;
+    }
+
+    // Number Sequence tile strip
+    function renderSequence(items) {
+      return `
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 my-2">
+          ${items.map((val, idx) => {
+            const isQ = val === "?";
+            return `
+              <div class="min-w-[48px] sm:min-w-[54px] h-12 sm:h-14 px-2.5 rounded-xl border ${
+                isQ
+                  ? "border-dashed border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                  : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
+              } flex items-center justify-center font-bold text-lg sm:text-xl tabular-nums">
+                ${val}
+              </div>
+              ${idx < items.length - 1 ? `<span class="text-[var(--muted-foreground)] text-xs select-none" aria-hidden="true">→</span>` : ""}`;
+          }).join("")}
+        </div>`;
+    }
+
+    // =========================================================================
+    // 4. VERIFIED QUESTION BANK (20 QUESTIONS — 5 PER DOMAIN)
+    // =========================================================================
+    const QUESTIONS = [
+      // --- VISUAL (5) ---
+      {
+        id: "V1", domain: "visual", difficulty: "easy", quick: true,
+        prompt: {
+          ms: "Apakah petak yang melengkapkan corak matriks ini?",
+          en: "Which tile completes this matrix pattern?"
+        },
+        visual: () => renderMatrixGrid([1, 2, 3, 2, 3, 4, 3, 4, null], svgDotsCount),
+        optionType: "svg",
+        options: [
+          { svg: () => svgDotsCount(3), text: { ms: "3 titik", en: "3 dots" } },
+          { svg: () => svgDotsCount(4), text: { ms: "4 titik", en: "4 dots" } },
+          { svg: () => svgDotsCount(5), text: { ms: "5 titik", en: "5 dots" } },
+          { svg: () => svgDotsCount(6), text: { ms: "6 titik", en: "6 dots" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Setiap langkah ke kanan (dan setiap langkah ke bawah) menambah 1 titik. Baris bawah ialah 3 → 4 → 5 titik.",
+          en: "Each step right (and each step down) adds 1 dot. The bottom row progresses 3 → 4 → 5 dots."
+        }
+      },
+      {
+        id: "V2", domain: "visual", difficulty: "easy", quick: false,
+        prompt: {
+          ms: "Pilih bentuk dan corak isian yang melengkapkan grid 3×3 ini.",
+          en: "Choose the shape and fill that complete this 3×3 grid."
+        },
+        visual: () => renderMatrixGrid([
+          { shape: "circle", fill: "solid" },
+          { shape: "square", fill: "outline" },
+          { shape: "triangle", fill: "striped" },
+          { shape: "square", fill: "striped" },
+          { shape: "triangle", fill: "solid" },
+          { shape: "circle", fill: "outline" },
+          { shape: "triangle", fill: "outline" },
+          { shape: "circle", fill: "striped" },
+          null
+        ], svgShapeFill),
+        optionType: "svg",
+        options: [
+          { svg: () => svgShapeFill({ shape: "square", fill: "outline" }), text: { ms: "Segi empat kosong", en: "Outlined square" } },
+          { svg: () => svgShapeFill({ shape: "square", fill: "solid" }), text: { ms: "Segi empat penuh", en: "Solid square" } },
+          { svg: () => svgShapeFill({ shape: "triangle", fill: "solid" }), text: { ms: "Segi tiga penuh", en: "Solid triangle" } },
+          { svg: () => svgShapeFill({ shape: "circle", fill: "solid" }), text: { ms: "Bulatan penuh", en: "Solid circle" } }
+        ],
+        answer: 1,
+        explain: {
+          ms: "Setiap baris dan lajur mengandungi 3 bentuk berbeza (bulatan, segi empat, segi tiga) dan 3 isian berbeza (penuh, kosong, berjalur). Petak kosong memerlukan segi empat penuh.",
+          en: "Every row and column contains all 3 shapes (circle, square, triangle) and all 3 fills (solid, outlined, striped). Only the solid square is missing."
+        }
+      },
+      {
+        id: "V3", domain: "visual", difficulty: "medium", quick: true,
+        prompt: {
+          ms: "Perhatikan arah putaran anak panah. Arah manakah yang hilang?",
+          en: "Follow the arrow rotation rule. Which direction is missing?"
+        },
+        visual: () => renderMatrixGrid([0, 45, 90, 90, 135, 180, 180, 225, null], svgArrow),
+        optionType: "svg",
+        options: [
+          { svg: () => svgArrow(270), text: { ms: "Kiri (270°)", en: "Left (270°)" } },
+          { svg: () => svgArrow(315), text: { ms: "Atas-kiri (315°)", en: "Up-left (315°)" } },
+          { svg: () => svgArrow(0), text: { ms: "Atas (0°)", en: "Up (0°)" } },
+          { svg: () => svgArrow(225), text: { ms: "Bawah-kiri (225°)", en: "Down-left (225°)" } }
+        ],
+        answer: 0,
+        explain: {
+          ms: "Anak panah berputar +45° mengikut arah jam bagi setiap langkah ke kanan (dan +90° ke bawah). 225° + 45° = 270° (menghala ke kiri).",
+          en: "The arrow rotates +45° clockwise with each step right (and +90° down). 225° + 45° = 270° (pointing left)."
+        }
+      },
+      {
+        id: "V4", domain: "visual", difficulty: "medium", quick: false,
+        prompt: {
+          ms: "Setiap lajur ketiga ialah gabungan garisan dari dua petak sebelumnya. Pilih hasil baris ketiga.",
+          en: "Each third tile overlays the lines from the first two tiles in its row. Choose the result."
+        },
+        visual: () => renderMatrixGrid([
+          ["T", "L"], ["R", "B"], ["T", "R", "B", "L"],
+          ["L", "R"], ["D1"], ["L", "R", "D1"],
+          ["T", "B", "D2"], ["L", "R"], null
+        ], svgSegments),
+        optionType: "svg",
+        options: [
+          { svg: () => svgSegments(["T", "R", "B", "L", "D1"]), text: { ms: "Kotak + pepenjuru \\", en: "Box + \\ diagonal" } },
+          { svg: () => svgSegments(["T", "B", "L", "D2"]), text: { ms: "Tanpa sisi kanan + /", en: "Open right + /" } },
+          { svg: () => svgSegments(["T", "R", "B", "L", "D2"]), text: { ms: "Kotak + pepenjuru /", en: "Box + / diagonal" } },
+          { svg: () => svgSegments(["T", "R", "B", "L", "D1", "D2"]), text: { ms: "Kotak + X", en: "Box + X" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Menggabungkan garisan atas, bawah, pepenjuru '/' dengan sisi kiri dan kanan menghasilkan sebuah kotak lengkap dengan pepenjuru '/'.",
+          en: "Combining top, bottom, and the '/' diagonal with the left and right edges forms a complete box with a '/' diagonal."
+        }
+      },
+      {
+        id: "V5", domain: "visual", difficulty: "hard", quick: true,
+        prompt: {
+          ms: "Peraturan XOR: jika titik wujud pada DUA-DUA petak awal, ia dipadam. Jika hanya pada SATU petak, ia dikekalkan.",
+          en: "XOR rule: dots appearing in both initial tiles cancel out. Dots appearing in only one tile remain."
+        },
+        visual: () => renderMatrixGrid([14, 7, 9, 11, 12, 7, 5, 11, null], svgXorMask),
+        optionType: "svg",
+        options: [
+          { svg: () => svgXorMask(7), text: { ms: "Kanan-atas, kiri-bawah, kanan-bawah", en: "TR, BL, BR" } },
+          { svg: () => svgXorMask(9), text: { ms: "Kiri-atas, kanan-bawah", en: "TL, BR" } },
+          { svg: () => svgXorMask(15), text: { ms: "Semua 4 penjuru", en: "All 4 corners" } },
+          { svg: () => svgXorMask(14), text: { ms: "Kiri-atas, kanan-atas, kiri-bawah", en: "TL, TR, BL" } }
+        ],
+        answer: 3,
+        explain: {
+          ms: "Bandingkan baris 3 (kanan-atas & kanan-bawah) dengan (kiri-atas, kiri-bawah, kanan-bawah). Titik kanan-bawah bertindih lalu terpadam, meninggalkan kiri-atas, kanan-atas, dan kiri-bawah. Peraturan yang sama turut tepat mengikut lajur 3!",
+          en: "Compare Row 3: (TR, BR) XOR (TL, BL, BR). The overlapping BR dot cancels, leaving TL, TR, and BL. Column 3 satisfies the exact same rule!"
+        }
+      },
+
+      // --- NUMBER SEQUENCES (5) ---
+      {
+        id: "N1", domain: "number", difficulty: "easy", quick: true,
+        prompt: {
+          ms: "Apakah nombor seterusnya dalam siri ini?",
+          en: "What number comes next in this sequence?"
+        },
+        visual: () => renderSequence([2, 6, 12, 20, 30, "?"]),
+        optionType: "text",
+        options: [
+          { text: { ms: "40", en: "40" } },
+          { text: { ms: "42", en: "42" } },
+          { text: { ms: "44", en: "44" } },
+          { text: { ms: "46", en: "46" } }
+        ],
+        answer: 1,
+        explain: {
+          ms: "Beza antara nombor bertambah 2 setiap kali: +4, +6, +8, +10, maka seterusnya +12 → 30 + 12 = 42. (Formula: n × (n + 1)).",
+          en: "The differences grow by 2 each step: +4, +6, +8, +10, so next is +12 → 30 + 12 = 42. (Formula: n × (n + 1))."
+        }
+      },
+      {
+        id: "N2", domain: "number", difficulty: "easy", quick: false,
+        prompt: {
+          ms: "Lengkapkan janjang nombor berikut:",
+          en: "Complete the following number sequence:"
+        },
+        visual: () => renderSequence([3, 6, 12, 24, 48, "?"]),
+        optionType: "text",
+        options: [
+          { text: { ms: "72", en: "72" } },
+          { text: { ms: "84", en: "84" } },
+          { text: { ms: "96", en: "96" } },
+          { text: { ms: "108", en: "108" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Setiap nombor digandakan dengan 2 daripada nombor sebelumnya: 48 × 2 = 96.",
+          en: "Each term doubles the previous term: 48 × 2 = 96."
+        }
+      },
+      {
+        id: "N3", domain: "number", difficulty: "medium", quick: true,
+        prompt: {
+          ms: "Kenal pasti pola dan cari nilai tempat kosong.",
+          en: "Identify the pattern and find the missing value."
+        },
+        visual: () => renderSequence([2, 5, 11, 23, 47, "?"]),
+        optionType: "text",
+        options: [
+          { text: { ms: "91", en: "91" } },
+          { text: { ms: "93", en: "93" } },
+          { text: { ms: "95", en: "95" } },
+          { text: { ms: "97", en: "97" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Peraturan: darab 2 dan tambah 1 (47 × 2 + 1 = 95). Secara alternatif, bezanya berganda setiap langkah: +3, +6, +12, +24, +48 → 47 + 48 = 95.",
+          en: "Rule: multiply by 2 and add 1 (47 × 2 + 1 = 95). Equivalently, the differences double each time: +3, +6, +12, +24, +48 → 47 + 48 = 95."
+        }
+      },
+      {
+        id: "N4", domain: "number", difficulty: "medium", quick: false,
+        prompt: {
+          ms: "Nombor manakah yang menggantikan tanda soal?",
+          en: "Which number replaces the question mark?"
+        },
+        visual: () => renderSequence([10, 15, 13, 18, 16, 21, "?"]),
+        optionType: "text",
+        options: [
+          { text: { ms: "18", en: "18" } },
+          { text: { ms: "19", en: "19" } },
+          { text: { ms: "23", en: "23" } },
+          { text: { ms: "26", en: "26" } }
+        ],
+        answer: 1,
+        explain: {
+          ms: "Corak berselang-seli: +5, −2, +5, −2, +5, −2. Maka 21 − 2 = 19.",
+          en: "Alternating pattern: +5, −2, +5, −2, +5, −2. Therefore 21 − 2 = 19."
+        }
+      },
+      {
+        id: "N5", domain: "number", difficulty: "hard", quick: true,
+        prompt: {
+          ms: "Soalan cabaran: cari nombor keenam dalam urutan ini.",
+          en: "Challenge: find the sixth number in this sequence."
+        },
+        visual: () => renderSequence([1, 2, 6, 21, 88, "?"]),
+        optionType: "text",
+        options: [
+          { text: { ms: "365", en: "365" } },
+          { text: { ms: "420", en: "420" } },
+          { text: { ms: "445", en: "445" } },
+          { text: { ms: "450", en: "450" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Setiap sebutan dikira dengan darab n dan tambah n: (1×1)+1=2, (2×2)+2=6, (6×3)+3=21, (21×4)+4=88, maka (88×5)+5 = 445.",
+          en: "Each term multiplies the previous by n and adds n: (1×1)+1=2, (2×2)+2=6, (6×3)+3=21, (21×4)+4=88, so (88×5)+5 = 445."
+        }
+      },
+
+      // --- VERBAL LOGIC (5) ---
+      {
+        id: "L1", domain: "logic", difficulty: "easy", quick: false,
+        prompt: {
+          ms: "Semua bunga mawar ialah tumbuhan. Sesetengah tumbuhan berwarna kuning. Kenyataan manakah yang PASTI benar?",
+          en: "All roses are plants. Some plants are yellow. Which statement MUST be true?"
+        },
+        visual: null,
+        optionType: "text",
+        options: [
+          { text: { ms: "Semua bunga mawar berwarna kuning.", en: "All roses are yellow." } },
+          { text: { ms: "Sesetengah bunga mawar berwarna kuning.", en: "Some roses are yellow." } },
+          { text: { ms: "Tiada bunga mawar yang berwarna kuning.", en: "No roses are yellow." } },
+          { text: { ms: "Tiada kesimpulan di atas yang pasti benar.", en: "None of the above must be true." } }
+        ],
+        answer: 3,
+        explain: {
+          ms: "Kumpulan 'tumbuhan kuning' mungkin bertindih sepenuhnya dengan bunga mawar, sebahagian sahaja, atau tidak langsung. Jadi tiada satu pun pernyataan pertama hingga ketiga yang dijamin benar.",
+          en: "The set of yellow plants could overlap with roses completely, partially, or not at all—so none of the first three claims are guaranteed."
+        }
+      },
+      {
+        id: "L2", domain: "logic", difficulty: "easy", quick: true,
+        prompt: {
+          ms: "Ali lebih tinggi daripada Bala. Chong lebih rendah daripada Bala. Daud lebih tinggi daripada Ali. Siapakah yang paling rendah?",
+          en: "Ali is taller than Bala. Chong is shorter than Bala. Daud is taller than Ali. Who is the shortest?"
+        },
+        visual: null,
+        optionType: "text",
+        options: [
+          { text: { ms: "Ali", en: "Ali" } },
+          { text: { ms: "Bala", en: "Bala" } },
+          { text: { ms: "Chong", en: "Chong" } },
+          { text: { ms: "Daud", en: "Daud" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Susunan dari paling tinggi ke paling rendah ialah: Daud > Ali > Bala > Chong. Jadi Chong ialah yang paling rendah.",
+          en: "Ordered from tallest to shortest: Daud > Ali > Bala > Chong. Therefore Chong is the shortest."
+        }
+      },
+      {
+        id: "L3", domain: "logic", difficulty: "medium", quick: false,
+        prompt: {
+          ms: "Jika 5 mesin mengambil masa 5 minit untuk menghasilkan 5 komponen, berapa minitkah yang diperlukan oleh 100 mesin untuk menghasilkan 100 komponen?",
+          en: "If 5 machines take 5 minutes to make 5 widgets, how many minutes would it take 100 machines to make 100 widgets?"
+        },
+        visual: null,
+        optionType: "text",
+        options: [
+          { text: { ms: "100 minit", en: "100 minutes" } },
+          { text: { ms: "50 minit", en: "50 minutes" } },
+          { text: { ms: "20 minit", en: "20 minutes" } },
+          { text: { ms: "5 minit", en: "5 minutes" } }
+        ],
+        answer: 3,
+        explain: {
+          ms: "Setiap mesin menghasilkan 1 komponen dalam masa 5 minit secara serentak. Dengan 100 mesin bekerja serentak, 100 komponen tetap siap dalam 5 minit.",
+          en: "Each machine takes 5 minutes to make 1 widget. Running in parallel, 100 machines still finish 100 widgets in 5 minutes."
+        }
+      },
+      {
+        id: "L4", domain: "logic", difficulty: "medium", quick: false,
+        prompt: {
+          ms: "Jika tiga hari selepas semalam ialah hari Jumaat, apakah hari dua hari sebelum esok?",
+          en: "If three days after yesterday is Friday, what day is two days before tomorrow?"
+        },
+        visual: null,
+        optionType: "text",
+        options: [
+          { text: { ms: "Isnin", en: "Monday" } },
+          { text: { ms: "Selasa", en: "Tuesday" } },
+          { text: { ms: "Rabu", en: "Wednesday" } },
+          { text: { ms: "Khamis", en: "Thursday" } }
+        ],
+        answer: 1,
+        explain: {
+          ms: "Tiga hari selepas semalam = 2 hari selepas hari ini = Jumaat. Maka hari ini ialah Rabu, esok ialah Khamis, dan dua hari sebelum esok ialah Selasa.",
+          en: "Three days after yesterday equals 2 days after today = Friday. So today is Wednesday, tomorrow is Thursday, and two days before tomorrow is Tuesday."
+        }
+      },
+      {
+        id: "L5", domain: "logic", difficulty: "hard", quick: true,
+        prompt: {
+          ms: "Emas tersembunyi di dalam salah satu daripada 3 kotak. Hanya SATU kenyataan di bawah yang benar:\n• Kotak A: “Emas berada di sini.”\n• Kotak B: “Emas tiada di sini.”\n• Kotak C: “Emas tiada di Kotak A.”\nDi manakah emas itu?",
+          en: "Gold is hidden inside one of 3 boxes. Only ONE statement below is true:\n• Box A: “The gold is here.”\n• Box B: “The gold is not here.”\n• Box C: “The gold is not in Box A.”\nWhere is the gold?"
+        },
+        visual: null,
+        optionType: "text",
+        options: [
+          { text: { ms: "Kotak A", en: "Box A" } },
+          { text: { ms: "Kotak B", en: "Box B" } },
+          { text: { ms: "Kotak C", en: "Box C" } },
+          { text: { ms: "Tidak dapat ditentukan", en: "Cannot be determined" } }
+        ],
+        answer: 1,
+        explain: {
+          ms: "Uji setiap kes: Jika emas di A → A & B benar (2 benar). Jika emas di C → B & C benar (2 benar). Hanya apabila emas di B barulah cuma kenyataan C benar (1 benar).",
+          en: "Test each case: Gold in A → A & B true (2 true). Gold in C → B & C true (2 true). Only when gold is in B is solely statement C true (1 true)."
+        }
+      },
+
+      // --- SPATIAL & GEOMETRY (5) ---
+      {
+        id: "S1", domain: "spatial", difficulty: "easy", quick: false,
+        prompt: {
+          ms: "Kubus 3×3×3 ini dicat seluruh permukaan luarnya, lalu dipotong kepada 27 kubus kecil. Berapa banyak kubus kecil yang mempunyai cat pada TEPAT 3 permukaan?",
+          en: "This 3×3×3 cube is painted on all outer faces, then sliced into 27 unit cubes. How many small cubes have paint on EXACTLY 3 faces?"
+        },
+        visual: () => svgCube3x3(),
+        optionType: "text",
+        options: [
+          { text: { ms: "4 kubus", en: "4 cubes" } },
+          { text: { ms: "6 kubus", en: "6 cubes" } },
+          { text: { ms: "8 kubus", en: "8 cubes" } },
+          { text: { ms: "12 kubus", en: "12 cubes" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Hanya kubus pada bucu (penjuru) yang mempunyai 3 permukaan luar terdedah kepada cat. Setiap kubus mempunyai tepat 8 bucu.",
+          en: "Only corner cubes have 3 exterior faces exposed to paint. Every cube has exactly 8 corners."
+        }
+      },
+      {
+        id: "S2", domain: "spatial", difficulty: "easy", quick: true,
+        prompt: {
+          ms: "Berapakah sudut terkecil antara jarum jam dan jarum minit pada pukul 3:30?",
+          en: "What is the smaller angle between the hour and minute hands at 3:30?"
+        },
+        visual: () => svgClock(3, 30),
+        optionType: "text",
+        options: [
+          { text: { ms: "60°", en: "60°" } },
+          { text: { ms: "75°", en: "75°" } },
+          { text: { ms: "85°", en: "85°" } },
+          { text: { ms: "90°", en: "90°" } }
+        ],
+        answer: 1,
+        explain: {
+          ms: "Jarum minit di angka 6 = 180°. Jarum jam berada separuh jalan antara angka 3 (90°) dan 4 (120°) iaitu 105°. Bezanya: 180° − 105° = 75°.",
+          en: "The minute hand at 6 is at 180°. The hour hand is halfway between 3 (90°) and 4 (120°), which is 105°. Difference: 180° − 105° = 75°."
+        }
+      },
+      {
+        id: "S3", domain: "spatial", difficulty: "medium", quick: true,
+        prompt: {
+          ms: "Berapakah jumlah keseluruhan segi tiga yang wujud dalam rajah ini?",
+          en: "How many triangles in total are in this figure?"
+        },
+        visual: () => svgTriangleCount(),
+        optionType: "text",
+        options: [
+          { text: { ms: "9 segi tiga", en: "9 triangles" } },
+          { text: { ms: "10 segi tiga", en: "10 triangles" } },
+          { text: { ms: "12 segi tiga", en: "12 triangles" } },
+          { text: { ms: "15 segi tiga", en: "15 triangles" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Pada aras atas terdapat 3 tunggal + 2 gabungan + 1 besar = 6 segi tiga. Begitu juga dari puncak hingga tapak bawah = 6 segi tiga lagi. Jumlah keseluruhan: 6 + 6 = 12 segi tiga.",
+          en: "The upper section has 3 single + 2 paired + 1 full = 6 triangles. From the apex to the bottom base gives 6 more. Total: 6 + 6 = 12 triangles."
+        }
+      },
+      {
+        id: "S4", domain: "spatial", difficulty: "medium", quick: false,
+        prompt: {
+          ms: "Manakah antara pilihan berikut yang boleh dihasilkan dengan MEMUTAR bentuk asal di atas (tanpa mencerminkan atau menterbalikkannya)?",
+          en: "Which option can be formed strictly by ROTATING the original shape above (without flipping/mirroring it)?"
+        },
+        visual: () => svgPolyomino([[0,0],[0,1],[0,2],[1,2]], true),
+        optionType: "svg",
+        options: [
+          { svg: () => svgPolyomino([[1,0],[1,1],[1,2],[0,2]]), text: { ms: "Cerminan (menegak)", en: "Mirrored (vertical)" } },
+          { svg: () => svgPolyomino([[0,0],[1,0],[2,0],[2,1]]), text: { ms: "Cerminan (mendatar)", en: "Mirrored (horizontal)" } },
+          { svg: () => svgPolyomino([[0,0],[1,0],[2,0],[0,1]]), text: { ms: "Putaran 90° mengikut jam", en: "90° clockwise rotation" } },
+          { svg: () => svgPolyomino([[0,0],[1,0],[0,1],[0,2]]), text: { ms: "Cerminan (180°)", en: "Mirrored (180°)" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Ikuti batang panjang dari hujung ke sudut: pada bentuk asal, 'kaki' pendek membelok ke kiri (lawan arah jam). Hanya jawapan tepat (batang mendatar di atas dengan kaki ke bawah di sebelah kiri) yang mengekalkan arah belokan yang sama selepas putaran 90° mengikut arah jam.",
+          en: "Walk down the long bar toward the corner: on the original piece, the short foot turns counter-clockwise (left). Only the 90° clockwise rotation (top horizontal bar with foot dropping down on the left) preserves that handedness."
+        }
+      },
+      {
+        id: "S5", domain: "spatial", difficulty: "hard", quick: false,
+        prompt: {
+          ms: "Apabila jaring ini dilipat membentuk sebuah kubus, huruf manakah yang berada tepat bertentangan dengan huruf F?",
+          en: "When this net is folded into a cube, which letter lies directly opposite face F?"
+        },
+        visual: () => svgCubeNet(),
+        optionType: "text",
+        options: [
+          { text: { ms: "A", en: "A" } },
+          { text: { ms: "B", en: "B" } },
+          { text: { ms: "C", en: "C" } },
+          { text: { ms: "D", en: "D" } }
+        ],
+        answer: 2,
+        explain: {
+          ms: "Jadikan C sebagai tapak bawah. A naik ke belakang, E naik ke hadapan, B di kiri, D di kanan, dan F terlipat ke atas sebagai penutup—bertentangan terus dengan tapak C.",
+          en: "Make C the bottom base. A folds up as the back, E as the front, B on the left, D on the right, and F folds over to become the top lid—directly opposite C."
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+    function savePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          sound: state.sound,
+          length: state.length,
+          mode: state.mode,
+          bestIQ: state.bestIQ
+        }));
+      } catch {}
+    }
+
+    const prefs = loadPrefs();
+    const state = {
+      screen: "home", // home | quiz | results
+      lang: prefs.lang === "en" ? "en" : "ms",
+      sound: prefs.sound !== undefined ? prefs.sound : true,
+      length: prefs.length === "std" ? "std" : "quick", // quick | std
+      mode: prefs.mode === "practice" ? "practice" : "exam", // exam | practice
+      bestIQ: typeof prefs.bestIQ === "number" ? prefs.bestIQ : null,
+      // Session
+      session: [],
+      index: 0,
+      answers: {}, // qId -> chosenIdx (in shuffled option order)
+      revealed: {}, // qId -> true (for practice mode)
+      optionOrders: {}, // qId -> array of original indices
+      timeRemaining: 0,
+      elapsedSeconds: 0,
+      timerId: null,
+      reviewFilter: "all",
+      showQuitModal: false,
+      lastResult: null
+    };
+
+    const DIFF_ORDER = { easy: 0, medium: 1, hard: 2 };
+    const DIFF_WEIGHT = { easy: 1, medium: 1.5, hard: 2 };
+
+    function t() {
+      return I18N[state.lang];
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Standard Normal CDF using Abramowitz & Stegun erf approximation
+    function erf(x) {
+      const sign = x < 0 ? -1 : 1;
+      const ax = Math.abs(x);
+      const p = 0.3275911;
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+      const tt = 1 / (1 + p * ax);
+      const y = 1 - (((((a5 * tt + a4) * tt) + a3) * tt + a2) * tt + a1) * tt * Math.exp(-ax * ax);
+      return sign * y;
+    }
+    function normalCDF(z) {
+      return 0.5 * (1 + erf(z / Math.SQRT2));
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // =========================================================================
+    // 6. SESSION & SCORING LOGIC
+    // =========================================================================
+    function startSession() {
+      getAudioCtx();
+      clearInterval(state.timerId);
+      const pool = state.length === "quick"
+        ? QUESTIONS.filter((q) => q.quick)
+        : QUESTIONS.slice();
+
+      // Shuffle within each difficulty tier so every run feels fresh yet ramps nicely
+      const easy = shuffle(pool.filter((q) => q.difficulty === "easy"));
+      const med = shuffle(pool.filter((q) => q.difficulty === "medium"));
+      const hard = shuffle(pool.filter((q) => q.difficulty === "hard"));
+      state.session = [...easy, ...med, ...hard];
+
+      state.index = 0;
+      state.answers = {};
+      state.revealed = {};
+      state.optionOrders = {};
+      state.session.forEach((q) => {
+        // Keep S4 (rotated polyomino) text options naturally ordered or shuffled safely
+        // Option labels in S4 don't say A/B/C/D in the visual itself, only fallback alt text
+        state.optionOrders[q.id] = q.optionType === "svg"
+          ? shuffle([0, 1, 2, 3])
+          : (q.id === "L1" || q.id === "L5" ? [0, 1, 2, 3] : shuffle([0, 1, 2, 3]));
+      });
+
+      state.elapsedSeconds = 0;
+      state.timeRemaining = state.length === "quick" ? 360 : 720; // 6 min / 12 min
+      state.reviewFilter = "all";
+      state.showQuitModal = false;
+      state.screen = "quiz";
+
+      state.timerId = setInterval(() => {
+        if (state.screen !== "quiz") {
+          clearInterval(state.timerId);
+          return;
+        }
+        state.elapsedSeconds += 1;
+        if (state.mode === "exam") {
+          state.timeRemaining -= 1;
+          updateTimerDOM();
+          if (state.timeRemaining <= 0) {
+            showToast(t().timeUpToast);
+            finishSession();
+          }
+        }
+      }, 1000);
+
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateTimerDOM() {
+      const el = document.getElementById("timerReadout");
+      if (!el) return;
+      el.textContent = formatTime(state.timeRemaining);
+      if (state.timeRemaining <= 60) {
+        el.style.color = "var(--error)";
+      } else if (state.timeRemaining <= 120) {
+        el.style.color = "var(--warning)";
+      } else {
+        el.style.color = "var(--foreground)";
+      }
+    }
+
+    function selectOption(displayIdx) {
+      const q = state.session[state.index];
+      if (!q) return;
+      if (state.mode === "practice" && state.revealed[q.id]) return;
+
+      state.answers[q.id] = displayIdx;
+      const origIdx = state.optionOrders[q.id][displayIdx];
+      const isCorrect = origIdx === q.answer;
+
+      if (state.mode === "practice") {
+        state.revealed[q.id] = true;
+        isCorrect ? sfx.correct() : sfx.wrong();
+      } else {
+        sfx.select();
+      }
+      render();
+    }
+
+    function computeResults() {
+      let earnedW = 0;
+      let totalW = 0;
+      let correctCount = 0;
+      const domainStats = {
+        visual: { correct: 0, total: 0 },
+        number: { correct: 0, total: 0 },
+        logic: { correct: 0, total: 0 },
+        spatial: { correct: 0, total: 0 }
+      };
+
+      const items = state.session.map((q) => {
+        const w = DIFF_WEIGHT[q.difficulty];
+        totalW += w;
+        domainStats[q.domain].total += 1;
+        const chosenDisplay = state.answers[q.id];
+        const hasAnswer = chosenDisplay !== undefined;
+        const chosenOrig = hasAnswer ? state.optionOrders[q.id][chosenDisplay] : null;
+        const isCorrect = hasAnswer && chosenOrig === q.answer;
+        if (isCorrect) {
+          earnedW += w;
+          correctCount += 1;
+          domainStats[q.domain].correct += 1;
+        }
+        return { q, chosenOrig, hasAnswer, isCorrect };
+      });
+
+      const weightedAcc = totalW > 0 ? earnedW / totalW : 0;
+      const rawAcc = state.session.length > 0 ? correctCount / state.session.length : 0;
+      const avgSec = state.session.length > 0 ? state.elapsedSeconds / state.session.length : 0;
+
+      // Speed bonus only if exam mode and high accuracy
+      let speedBonus = 0;
+      if (state.mode === "exam" && weightedAcc >= 0.7) {
+        if (avgSec <= 18) speedBonus = 5;
+        else if (avgSec <= 25) speedBonus = 3;
+        else if (avgSec <= 32) speedBonus = 1;
+      }
+
+      const iq = Math.max(70, Math.min(145, Math.round(70 + weightedAcc * 70 + speedBonus)));
+      const percentile = Math.max(1, Math.min(99, Math.round(normalCDF((iq - 100) / 15) * 100)));
+
+      if (state.bestIQ === null || iq > state.bestIQ) {
+        state.bestIQ = iq;
+        savePrefs();
+      }
+
+      return { iq, percentile, correctCount, total: state.session.length, rawAcc, avgSec, elapsed: state.elapsedSeconds, domainStats, items };
+    }
+
+    function finishSession() {
+      clearInterval(state.timerId);
+      state.lastResult = computeResults();
+      state.screen = "results";
+      sfx.finish();
+      render();
+      animateScoreCount(state.lastResult.iq);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function animateScoreCount(target) {
+      const el = document.getElementById("iqCounter");
+      if (!el) return;
+      const start = Math.max(70, target - 28);
+      const duration = 680;
+      const t0 = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(start + (target - start) * eased));
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function getTier(iq) {
+      return t().tiers.find((tier) => iq >= tier.min) || t().tiers[t().tiers.length - 1];
+    }
+
+    // =========================================================================
+    // 7. BELL CURVE SVG (Normal Distribution μ=100, σ=15)
+    // =========================================================================
+    function renderBellCurveSVG(iq) {
+      const W = 540, H = 175;
+      const padL = 24, padR = 24, padT = 30, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const minX = 55, maxX = 145;
+      const xToPx = (val) => padL + ((val - minX) / (maxX - minX)) * plotW;
+      const pdf = (x) => Math.exp(-0.5 * Math.pow((x - 100) / 15, 2));
+      const yToPx = (d) => padT + (1 - d) * plotH;
+
+      const steps = 90;
+      const fullPts = [];
+      const shadedPts = [];
+      const clampedIQ = Math.max(minX, Math.min(maxX, iq));
+
+      for (let i = 0; i <= steps; i++) {
+        const xVal = minX + (i / steps) * (maxX - minX);
+        const px = xToPx(xVal).toFixed(1);
+        const py = yToPx(pdf(xVal)).toFixed(1);
+        fullPts.push(`${px},${py}`);
+        if (xVal <= clampedIQ) {
+          shadedPts.push(`${px},${py}`);
+        }
+      }
+      const markerX = xToPx(clampedIQ);
+      const markerY = yToPx(pdf(clampedIQ));
+      if (shadedPts.length === 0) shadedPts.push(`${padL},${yToPx(0)}`);
+      shadedPts.push(`${markerX.toFixed(1)},${markerY.toFixed(1)}`);
+
+      const baseY = yToPx(0).toFixed(1);
+      const shadedPath = `M ${padL},${baseY} L ${shadedPts.join(" L ")} L ${markerX.toFixed(1)},${baseY} Z`;
+      const curvePath = `M ${fullPts.join(" L ")}`;
+
+      const ticks = [70, 85, 100, 115, 130, 145].map((v) => {
+        const px = xToPx(v).toFixed(1);
+        return `
+          <line x1="${px}" y1="${baseY}" x2="${px}" y2="${Number(baseY) + 5}" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="${px}" y="${Number(baseY) + 20}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="${v === 100 ? 600 : 400}">${v}</text>`;
+      }).join("");
+
+      const labelAnchor = clampedIQ > 130 ? "end" : clampedIQ < 72 ? "start" : "middle";
+      const labelDx = clampedIQ > 130 ? -4 : clampedIQ < 72 ? 4 : 0;
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="IQ bell curve showing score ${iq}">
+          <path d="${shadedPath}" fill="var(--primary)" fill-opacity="0.18"/>
+          <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="var(--border)" stroke-width="1.5"/>
+          <line x1="${xToPx(100).toFixed(1)}" y1="${padT}" x2="${xToPx(100).toFixed(1)}" y2="${baseY}" stroke="var(--muted-foreground)" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 3"/>
+          <path d="${curvePath}" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="${markerX.toFixed(1)}" y1="${padT - 8}" x2="${markerX.toFixed(1)}" y2="${baseY}" stroke="var(--foreground)" stroke-width="1.8" stroke-dasharray="3 3"/>
+          <circle cx="${markerX.toFixed(1)}" cy="${markerY.toFixed(1)}" r="5.5" fill="var(--primary)" stroke="var(--card)" stroke-width="2.5"/>
+          <text x="${(markerX + labelDx).toFixed(1)}" y="${padT - 13}" text-anchor="${labelAnchor}" fill="var(--foreground)" font-size="12.5" font-weight="700">${t().youMarker}: ${iq}</text>
+          ${ticks}
+        </svg>`;
+    }
+
+    // =========================================================================
+    // 8. RENDERING VIEWS
+    // =========================================================================
+    function updateHeaderDOM() {
+      const tr = t();
+      document.getElementById("appTitle").textContent = tr.appTitle;
+      document.getElementById("appSubtitle").textContent = tr.appSubtitle;
+      document.getElementById("footerNote").textContent = tr.footerNote;
+      document.getElementById("footerShortcuts").textContent = tr.footerShortcuts;
+
+      const bm = document.getElementById("langBM");
+      const en = document.getElementById("langEN");
+      if (state.lang === "ms") {
+        bm.className = "segment-btn px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]";
+        en.className = "segment-btn px-2.5 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      } else {
+        en.className = "segment-btn px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]";
+        bm.className = "segment-btn px-2.5 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      }
+
+      document.getElementById("soundOnIcon").classList.toggle("hidden", !state.sound);
+      document.getElementById("soundOffIcon").classList.toggle("hidden", state.sound);
+    }
+
+    function renderHome() {
+      const tr = t();
+      const domains = ["visual", "number", "logic", "spatial"];
+      const domainIcons = {
+        visual: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><circle cx="6.5" cy="17.5" r="3.5"/><polygon points="17.5,14 21,20.5 14,20.5"/></svg>`,
+        number: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>`,
+        logic: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>`,
+        spatial: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`
+      };
+
+      const btnClass = (active) => active
+        ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--foreground)]"
+        : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-[var(--primary)]/60 hover:text-[var(--foreground)]";
+
+      return `
+        <section class="animate-in space-y-6">
+          <div class="space-y-2.5 pt-2">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">${tr.heroTitle}</h1>
+            <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed max-w-2xl">${tr.heroDesc}</p>
+            ${state.bestIQ !== null ? `
+              <div class="pt-1 text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+                <span>${tr.bestScoreLabel}:</span>
+                <span class="font-bold text-[var(--foreground)] tabular-nums">IQ ${state.bestIQ}</span>
+              </div>` : ""}
+          </div>
+
+          <!-- Configuration Panel -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Length selector -->
+              <div class="space-y-2">
+                <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">${tr.lengthLabel}</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" data-action="set-length" data-val="quick" class="segment-btn rounded-xl border p-3 text-left ${btnClass(state.length === "quick")}">
+                    <div class="font-semibold text-sm text-[var(--foreground)]">${tr.quickName}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${tr.quickSub}</div>
+                  </button>
+                  <button type="button" data-action="set-length" data-val="std" class="segment-btn rounded-xl border p-3 text-left ${btnClass(state.length === "std")}">
+                    <div class="font-semibold text-sm text-[var(--foreground)]">${tr.stdName}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${tr.stdSub}</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mode selector -->
+              <div class="space-y-2">
+                <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">${tr.modeLabel}</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" data-action="set-mode" data-val="exam" class="segment-btn rounded-xl border p-3 text-left ${btnClass(state.mode === "exam")}">
+                    <div class="font-semibold text-sm text-[var(--foreground)]">${tr.examName}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${tr.examSub}</div>
+                  </button>
+                  <button type="button" data-action="set-mode" data-val="practice" class="segment-btn rounded-xl border p-3 text-left ${btnClass(state.mode === "practice")}">
+                    <div class="font-semibold text-sm text-[var(--foreground)]">${tr.practiceName}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${tr.practiceSub}</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <button type="button" data-action="start" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all inline-flex items-center justify-center gap-2">
+                <span>${tr.startBtn}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Domains Overview -->
+          <div class="space-y-3">
+            <h2 class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">${tr.domainsTitle}</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${domains.map((d) => `
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--foreground)]" style="background: color-mix(in srgb, ${DOMAIN_COLORS[d]} 16%, transparent); color: ${DOMAIN_COLORS[d]};">
+                    ${domainIcons[d]}
+                  </div>
+                  <div>
+                    <div class="font-semibold text-xs sm:text-sm text-[var(--foreground)]">${tr.domains[d].name}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5">${tr.domains[d].desc}</div>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function renderQuiz() {
+      const tr = t();
+      const q = state.session[state.index];
+      const total = state.session.length;
+      const pct = ((state.index + 1) / total) * 100;
+      const order = state.optionOrders[q.id];
+      const chosenDisplay = state.answers[q.id];
+      const isRevealed = state.mode === "practice" && !!state.revealed[q.id];
+      const isLast = state.index === total - 1;
+      const unansweredCount = state.session.filter((item) => state.answers[item.id] === undefined).length;
+
+      const diffLabel = tr.difficulty[q.difficulty];
+      const diffColor = q.difficulty === "easy" ? "var(--success)" : q.difficulty === "medium" ? "var(--warning)" : "var(--error)";
+
+      const promptHtml = q.prompt[state.lang].replace(/\n/g, "<br/>");
+      const visualHtml = q.visual ? `<div class="py-3 px-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">${q.visual()}</div>` : "";
+
+      const optionsGridClass = q.optionType === "svg"
+        ? "grid grid-cols-2 sm:grid-cols-4 gap-3"
+        : "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+
+      const optionsHtml = order.map((origIdx, dispIdx) => {
+        const opt = q.options[origIdx];
+        const isSelected = chosenDisplay === dispIdx;
+        const isRightOrig = origIdx === q.answer;
+
+        let borderStyle = "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]";
+        let badgeStyle = "bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]";
+
+        if (isRevealed) {
+          if (isRightOrig) {
+            borderStyle = "border-[var(--success)] bg-[var(--success)]/10 text-[var(--foreground)]";
+            badgeStyle = "bg-[var(--success)] text-[var(--background)] border border-[var(--success)]";
+          } else if (isSelected && !isRightOrig) {
+            borderStyle = "border-[var(--error)] bg-[var(--error)]/10 text-[var(--foreground)]";
+            badgeStyle = "bg-[var(--error)] text-[var(--background)] border border-[var(--error)]";
+          } else {
+            borderStyle = "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] opacity-60";
+          }
+        } else if (isSelected) {
+          borderStyle = "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--foreground)]";
+          badgeStyle = "bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)]";
+        }
+
+        if (q.optionType === "svg") {
+          return `
+            <button type="button" data-action="choose" data-idx="${dispIdx}" ${isRevealed ? "disabled" : ""}
+              class="option-btn rounded-xl border ${borderStyle} p-3 flex flex-col items-center justify-center gap-2 min-h-[112px] relative">
+              <span class="absolute top-2 left-2 w-5 h-5 rounded-md text-xs font-bold flex items-center justify-center ${badgeStyle}">${LETTERS[dispIdx]}</span>
+              <div class="w-16 h-16 flex items-center justify-center mt-2">${opt.svg()}</div>
+            </button>`;
+        }
+        return `
+          <button type="button" data-action="choose" data-idx="${dispIdx}" ${isRevealed ? "disabled" : ""}
+            class="option-btn rounded-xl border ${borderStyle} px-3.5 py-3 text-left flex items-center gap-3 min-h-[52px]">
+            <span class="w-6 h-6 rounded-md text-xs font-bold shrink-0 flex items-center justify-center ${badgeStyle}">${LETTERS[dispIdx]}</span>
+            <span class="text-sm font-medium leading-snug">${opt.text[state.lang]}</span>
+          </button>`;
+      }).join("");
+
+      const feedbackHtml = isRevealed ? (() => {
+        const chosenOrig = order[chosenDisplay];
+        const ok = chosenOrig === q.answer;
+        return `
+          <div class="animate-pop rounded-xl border p-4 text-sm leading-relaxed"
+               style="border-color: ${ok ? "var(--success)" : "var(--error)"}; background: color-mix(in srgb, ${ok ? "var(--success)" : "var(--error)"} 10%, transparent);">
+            <div class="font-semibold mb-1" style="color: ${ok ? "var(--success)" : "var(--error)"};">
+              ${ok ? tr.correctLabel : tr.wrongLabel}
+            </div>
+            <div class="text-[var(--foreground)]"><span class="font-medium">${tr.explanationLabel}:</span> ${q.explain[state.lang]}</div>
+          </div>`;
+      })() : "";
+
+      const navDots = state.session.map((item, i) => {
+        const answered = state.answers[item.id] !== undefined;
+        const current = i === state.index;
+        let cls = "bg-[var(--border)]";
+        if (state.mode === "practice" && state.revealed[item.id]) {
+          const orig = state.optionOrders[item.id][state.answers[item.id]];
+          cls = orig === item.answer ? "bg-[var(--success)]" : "bg-[var(--error)]";
+        } else if (answered) {
+          cls = "bg-[var(--primary)]";
+        }
+        return `<button type="button" data-action="jump" data-idx="${i}" title="${tr.questionOf(i+1, total)}"
+          class="h-2 rounded-full transition-all ${current ? "w-6 ring-2 ring-[var(--primary)]/30" : "w-2 opacity-70 hover:opacity-100"} ${cls}"></button>`;
+      }).join("");
+
+      const quitModalHtml = state.showQuitModal ? `
+        <div class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div class="animate-pop rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 max-w-sm w-full space-y-4 shadow-xl">
+            <p class="text-sm text-[var(--foreground)] leading-relaxed">${tr.quitConfirm}</p>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" data-action="cancel-quit" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--background)]">${tr.cancel}</button>
+              <button type="button" data-action="confirm-quit" class="px-3.5 py-2 rounded-lg bg-[var(--error)] text-white text-xs font-semibold hover:opacity-90">${tr.confirmQuit}</button>
+            </div>
+          </div>
+        </div>` : "";
+
+      return `
+        <section class="animate-in space-y-4">
+          <!-- Status Row -->
+          <div class="flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-semibold text-[var(--foreground)] tabular-nums whitespace-nowrap">${tr.questionOf(state.index + 1, total)}</span>
+              <span class="px-2 py-0.5 rounded-md font-medium truncate" style="background: color-mix(in srgb, ${DOMAIN_COLORS[q.domain]} 14%, transparent); color: ${DOMAIN_COLORS[q.domain]};">
+                ${tr.domains[q.domain].name}
+              </span>
+              <span class="hidden sm:inline font-medium" style="color: ${diffColor};">${diffLabel}</span>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              ${state.mode === "exam" ? `
+                <div class="inline-flex items-center gap-1.5 font-mono font-semibold tabular-nums text-[var(--foreground)]" id="timerReadoutWrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[var(--muted-foreground)]"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="timerReadout" style="color: ${state.timeRemaining <= 60 ? "var(--error)" : state.timeRemaining <= 120 ? "var(--warning)" : "var(--foreground)"};">${formatTime(state.timeRemaining)}</span>
+                </div>` : `<span class="text-[var(--muted-foreground)] font-medium">${tr.practiceLabel}</span>`}
+              <button type="button" data-action="ask-quit" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium transition-colors">${tr.quit}</button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+            <div class="progress-fill h-full bg-[var(--primary)] rounded-full" style="width: ${pct.toFixed(1)}%;"></div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-5">
+            <h2 class="text-base sm:text-lg font-semibold leading-relaxed text-[var(--foreground)]">${promptHtml}</h2>
+            ${visualHtml}
+            <div class="${optionsGridClass}">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+
+          <!-- Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button type="button" data-action="prev" ${state.index === 0 ? "disabled" : ""}
+              class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-[var(--foreground)] hover:border-[var(--primary)] disabled:opacity-35 disabled:pointer-events-none transition-colors">
+              ${tr.back}
+            </button>
+
+            <div class="hidden sm:flex items-center gap-1.5 flex-wrap justify-center max-w-[300px]">
+              ${navDots}
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${!isLast ? `
+                <button type="button" data-action="next" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5">
+                  <span>${chosenDisplay === undefined ? tr.skip : tr.next}</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>` : `
+                <button type="button" data-action="finish" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5">
+                  <span>${tr.finish}</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>`}
+            </div>
+          </div>
+
+          ${isLast && unansweredCount > 0 ? `
+            <div class="text-center text-xs text-[var(--muted-foreground)]">${tr.unansweredPrompt(unansweredCount)}</div>` : ""}
+
+          ${quitModalHtml}
+        </section>`;
+    }
+
+    function renderResults() {
+      const tr = t();
+      const r = state.lastResult;
+      const tier = getTier(r.iq);
+
+      const filteredItems = r.items.filter((item) => {
+        if (state.reviewFilter === "correct") return item.isCorrect;
+        if (state.reviewFilter === "wrong") return !item.isCorrect;
+        return true;
+      });
+
+      const filterBtn = (id, label, count) => {
+        const active = state.reviewFilter === id;
+        return `<button type="button" data-action="filter-review" data-val="${id}"
+          class="segment-btn px-3 py-1.5 rounded-lg text-xs font-medium ${active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">${label} (${count})</button>`;
+      };
+
+      const domainBars = ["visual", "number", "logic", "spatial"].map((d) => {
+        const st = r.domainStats[d];
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">${tr.domains[d].name}</span>
+              <span class="tabular-nums text-[var(--muted-foreground)]">${st.correct}/${st.total} · ${pct}%</span>
+            </div>
+            <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${DOMAIN_COLORS[d]};"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const reviewHtml = filteredItems.length === 0
+        ? `<div class="text-sm text-[var(--muted-foreground)] py-6 text-center">${tr.noFilterItems}</div>`
+        : filteredItems.map(({ q, chosenOrig, hasAnswer, isCorrect }) => {
+          const userOptText = hasAnswer ? q.options[chosenOrig].text[state.lang] : tr.skipped;
+          const correctOptText = q.options[q.answer].text[state.lang];
+          return `
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="font-semibold" style="color: ${DOMAIN_COLORS[q.domain]};">${tr.domains[q.domain].name}</span>
+                    <span class="text-[var(--muted-foreground)]">· ${tr.difficulty[q.difficulty]}</span>
+                  </div>
+                  <p class="text-sm font-medium text-[var(--foreground)] leading-snug">${q.prompt[state.lang].replace(/\n/g, " ")}</p>
+                </div>
+                <span class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+                  style="background: color-mix(in srgb, ${isCorrect ? "var(--success)" : "var(--error)"} 15%, transparent); color: ${isCorrect ? "var(--success)" : "var(--error)"};">
+                  ${isCorrect ? "✓" : "✕"}
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                <div><span class="text-[var(--muted-foreground)]">${tr.yourAnswer}:</span> <span class="font-semibold" style="color: ${isCorrect ? "var(--success)" : "var(--error)"};">${userOptText}</span></div>
+                ${!isCorrect ? `<div><span class="text-[var(--muted-foreground)]">${tr.correctAnswer}:</span> <span class="font-semibold" style="color: var(--success);">${correctOptText}</span></div>` : ""}
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1 border-t border-[var(--border)]">${q.explain[state.lang]}</p>
+            </div>`;
+        }).join("");
+
+      return `
+        <section class="animate-in space-y-6">
+          <!-- Hero Score Card -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 text-center space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${tr.estimatedIQ}</div>
+            <div id="iqCounter" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-[var(--foreground)]">${r.iq}</div>
+            <div class="text-base sm:text-lg font-semibold text-[var(--primary)]">${tier.label}</div>
+            <p class="text-sm text-[var(--muted-foreground)] max-w-md mx-auto leading-relaxed">${tier.note}</p>
+            <div class="text-xs font-medium text-[var(--foreground)] pt-1">${tr.percentileText(r.percentile)}</div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-3">
+              <button type="button" data-action="start" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition-opacity">
+                ${tr.playAgain}
+              </button>
+              <button type="button" data-action="copy-result" class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-medium text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+                ${tr.copyResult}
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Strip -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 text-center">
+              <div class="text-xs text-[var(--muted-foreground)]">${tr.accuracy}</div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">${Math.round(r.rawAcc * 100)}%</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${tr.correctCount(r.correctCount, r.total)}</div>
+            </div>
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 text-center">
+              <div class="text-xs text-[var(--muted-foreground)]">${tr.avgTime}</div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">${Math.round(r.avgSec)}s</div>
+              <div class="text-xs text-[var(--muted-foreground)]">&nbsp;</div>
+            </div>
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 text-center">
+              <div class="text-xs text-[var(--muted-foreground)]">${tr.totalTime}</div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">${formatTime(r.elapsed)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">&nbsp;</div>
+            </div>
+          </div>
+
+          <!-- Bell Curve -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">${tr.bellTitle}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${tr.bellSubtitle}</p>
+            </div>
+            <div class="w-full overflow-x-auto">${renderBellCurveSVG(r.iq)}</div>
+          </div>
+
+          <!-- Domain Breakdown -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">${tr.domainBreakdown}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">${domainBars}</div>
+          </div>
+
+          <!-- Review Answers -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">${tr.reviewTitle}</h2>
+              <div class="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+                ${filterBtn("all", tr.filterAll, r.total)}
+                ${filterBtn("wrong", tr.filterWrong, r.total - r.correctCount)}
+                ${filterBtn("correct", tr.filterCorrect, r.correctCount)}
+              </div>
+            </div>
+            <div class="space-y-3">${reviewHtml}</div>
+          </div>
+        </section>`;
+    }
+
+    function render() {
+      updateHeaderDOM();
+      const app = document.getElementById("app");
+      if (state.screen === "home") app.innerHTML = renderHome();
+      else if (state.screen === "quiz") app.innerHTML = renderQuiz();
+      else if (state.screen === "results") app.innerHTML = renderResults();
+    }
+
+    // =========================================================================
+    // 9. EVENT DELEGATION & KEYBOARD SHORTCUTS
+    // =========================================================================
+    document.getElementById("app").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === "set-length") {
+        state.length = btn.dataset.val;
+        savePrefs();
+        sfx.select();
+        render();
+      } else if (action === "set-mode") {
+        state.mode = btn.dataset.val;
+        savePrefs();
+        sfx.select();
+        render();
+      } else if (action === "start") {
+        startSession();
+      } else if (action === "choose") {
+        selectOption(Number(btn.dataset.idx));
+      } else if (action === "prev") {
+        if (state.index > 0) {
+          state.index -= 1;
+          sfx.select();
+          render();
+        }
+      } else if (action === "next") {
+        if (state.index < state.session.length - 1) {
+          state.index += 1;
+          sfx.select();
+          render();
+        }
+      } else if (action === "jump") {
+        state.index = Number(btn.dataset.idx);
+        sfx.select();
+        render();
+      } else if (action === "finish") {
+        finishSession();
+      } else if (action === "ask-quit") {
+        state.showQuitModal = true;
+        render();
+      } else if (action === "cancel-quit") {
+        state.showQuitModal = false;
+        render();
+      } else if (action === "confirm-quit") {
+        clearInterval(state.timerId);
+        state.showQuitModal = false;
+        state.screen = "home";
+        render();
+      } else if (action === "filter-review") {
+        state.reviewFilter = btn.dataset.val;
+        sfx.select();
+        render();
+      } else if (action === "copy-result" && state.lastResult) {
+        const r = state.lastResult;
+        const tier = getTier(r.iq);
+        const text = t().shareSummary(r.iq, tier.label, r.percentile, r.correctCount, r.total);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(t().copiedToast)).catch(() => showToast(text));
+        } else {
+          showToast(t().copiedToast);
+        }
+      }
+    });
+
+    document.getElementById("langBM").addEventListener("click", () => {
+      if (state.lang === "ms") return;
+      state.lang = "ms";
+      savePrefs();
+      render();
+    });
+    document.getElementById("langEN").addEventListener("click", () => {
+      if (state.lang === "en") return;
+      state.lang = "en";
+      savePrefs();
+      render();
+    });
+    document.getElementById("soundToggle").addEventListener("click", () => {
+      state.sound = !state.sound;
+      savePrefs();
+      updateHeaderDOM();
+      if (state.sound) sfx.select();
+    });
+    document.getElementById("brandBtn").addEventListener("click", () => {
+      if (state.screen === "quiz") {
+        state.showQuitModal = true;
+        render();
+      } else if (state.screen === "results") {
+        state.screen = "home";
+        render();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.screen !== "quiz" || state.showQuitModal) return;
+      const key = e.key.toLowerCase();
+      if (["1", "2", "3", "4"].includes(key)) {
+        selectOption(Number(key) - 1);
+      } else if (["a", "b", "c", "d"].includes(key)) {
+        selectOption(["a", "b", "c", "d"].indexOf(key));
+      } else if (key === "enter") {
+        if (state.index < state.session.length - 1) {
+          state.index += 1;
+          render();
+        } else {
+          finishSession();
+        }
+      } else if (key === "escape") {
+        state.showQuitModal = true;
+        render();
+      }
+    });
+
+    window.addEventListener("themechange", () => {
+      if (state.screen === "results") render();
+    });
+
+    // Initial render
+    render();
+  })();
+  </script>
+</body>
+</html>
